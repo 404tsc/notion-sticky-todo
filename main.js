@@ -97,6 +97,7 @@ ipcMain.handle("settings:reset", () => { cfg = { bounds: cfg.bounds }; save(); s
 
 const need = () => { if (!store) throw Object.assign(new Error("还没有设置 Notion。"), { code: "not_configured" }); return store; };
 ipcMain.handle("todo:today", wrap(date => need().today(date)));
+ipcMain.handle("todo:upcoming", wrap((date, until) => need().upcoming(date, until)));
 ipcMain.handle("todo:follow", wrap(() => need().followUps()));
 ipcMain.handle("todo:setStatus", wrap((id, done) => need().setStatus(id, done)));
 ipcMain.handle("todo:add", wrap((title, which, date) => need().add(title, which, date)));

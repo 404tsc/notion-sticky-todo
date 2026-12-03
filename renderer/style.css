@@ -59,7 +59,7 @@ li:hover .go,.go:focus-visible{opacity:1}.go svg{width:15px;height:15px}
 #add{display:flex;gap:6px;padding:8px 10px;border-top:1px dashed var(--line);flex:none}
 input,select{font:15px var(--font);color:var(--ink);background:var(--hover);border:1px solid var(--line);border-radius:9px;min-height:36px}
 input{flex:1;padding:6px 10px}
-select{padding:0 6px;flex:none;width:86px;cursor:pointer}
+select{padding:0 6px;flex:none;width:104px;cursor:pointer}
 .btn{border:0;border-radius:9px;background:var(--ink);color:var(--paper);font:500 14px var(--font);padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap;flex:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.5;cursor:default}

@@ -99,6 +99,23 @@ test("writes use the property's real type (select here)", async () => {
   assert.deepStrictEqual(post.properties["任务名称"], { title: [{ text: { content: "买牛奶" } }] });
 });
 
+test("upcoming asks for the next week, not done, soonest first; 'due' adds set the due date", async () => {
+  const n = fakeNotion();
+  const s = createTodoStore(createClient(() => "good", n.fetch), { database: DB });
+  await s.upcoming("2026-12-03", "2026-12-10");
+  const q = n.calls.filter(c => c.path.endsWith("/query")).pop().body;
+  assert.deepStrictEqual(q.filter.and, [
+    { property: "截止日期", date: { after: "2026-12-03" } },
+    { property: "截止日期", date: { on_or_before: "2026-12-10" } },
+    { property: "状态", status: { does_not_equal: "完成" } }
+  ]);
+  assert.deepStrictEqual(q.sorts, [{ property: "截止日期", direction: "ascending" }]);
+  await s.add("交方案", "due", "2026-12-04");
+  const post = n.calls.find(c => c.method === "POST" && c.path === "/pages").body;
+  assert.deepStrictEqual(post.properties["截止日期"], { date: { start: "2026-12-04" } });
+  assert.strictEqual(post.properties["跟进日期"], undefined);
+});
+
 test("custom field and status names are respected", async () => {
   const schema = { Name: { type: "title" }, Status: { type: "status" }, Due: { type: "date" }, "Follow up": { type: "date" } };
   const n = fakeNotion({ schema });

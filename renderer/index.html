@@ -26,6 +26,10 @@
       <div class="prog"><i id="prog"></i></div>
       <ul id="l-today"><li class="msg">正在读取今日待办…</li></ul>
     </section>
+    <section class="sec open" id="s-upcoming">
+      <button class="sh" data-sec="upcoming" aria-expanded="true">📅 接下来 <span class="n" id="n-upcoming"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <ul id="l-upcoming"><li class="msg">正在读取接下来的安排…</li></ul>
+    </section>
     <section class="sec open" id="s-follow">
       <button class="sh" data-sec="follow" aria-expanded="true">🔔 待跟进 <span class="n" id="n-follow"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <ul id="l-follow"><li class="msg">正在读取待跟进…</li></ul>
@@ -34,6 +38,8 @@
       <input id="inp" placeholder="加一条，回车保存" maxlength="200" aria-label="新待办">
       <select id="when" aria-label="加到哪里">
         <option value="today">今日</option>
+        <option value="d1">明天做</option>
+        <option value="d7">下周做</option>
         <option value="f1">明天跟进</option>
         <option value="f7">下周跟进</option>
       </select>

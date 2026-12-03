@@ -142,6 +142,19 @@ function createTodoStore(client, settings) {
     });
   }
 
+  // Upcoming: due after today and within the next week, not done, soonest first.
+  async function upcoming(date, until) {
+    await ready();
+    return queryAll({
+      filter: { and: [
+        { property: F.due, date: { after: date } },
+        { property: F.due, date: { on_or_before: until } },
+        statusFilter("does_not_equal", S.done)
+      ] },
+      sorts: [{ property: F.due, direction: "ascending" }]
+    });
+  }
+
   // Follow-ups: has a follow-up date and is not done, soonest first.
   async function followUps() {
     await ready();
@@ -158,9 +171,10 @@ function createTodoStore(client, settings) {
     return name;
   }
 
+  // which: "due" sets the due date (today / upcoming), "follow" sets the follow-up date.
   async function add(title, which, date) {
     await ready();
-    const field = which === "today" ? F.due : F.followUp;
+    const field = which === "follow" ? F.followUp : F.due;
     await client.call("POST", "/pages", {
       parent: { type: "data_source_id", data_source_id: ds.id },
       properties: {
@@ -171,7 +185,7 @@ function createTodoStore(client, settings) {
     });
   }
 
-  return { connect, today, followUps, setStatus, add, statusNames: S };
+  return { connect, today, upcoming, followUps, setStatus, add, statusNames: S };
 }
 
 module.exports = { createClient, createTodoStore, parseId, NotionError, DEFAULT_FIELDS, DEFAULT_STATUS };

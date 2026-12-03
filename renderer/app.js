@@ -15,9 +15,11 @@ const store = {
 
 let settings = null;          // from the main process; never contains the token
 let STATUS = { todo: "未开始", done: "完成" };
-const data = { today: null, follow: null };
+const data = { today: null, upcoming: null, follow: null };
+const SECS = ["today", "upcoming", "follow"];
 const pending = {};           // id -> status we just wrote, until Notion confirms
-const open = store.get("sections", { today: true, follow: true });
+// sections saved before "upcoming" existed still open it by default
+const open = { today: true, upcoming: true, follow: true, ...store.get("sections", {}) };
 let collapsed = false;
 $("when").value = store.get("when", "today");
 
@@ -26,6 +28,8 @@ const rank = p => ({ "高": 0, "high": 0, "中": 1, "medium": 1, "低": 2, "low"
 const isHigh = p => rank(p) === 0;
 const ICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const IGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+// "明天", otherwise "周三 12/9"
+const dayLabel = s => s === plus(1) ? "明天" : `周${"日一二三四五六"[new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)).getDay()]} ${md(s)}`;
 const isDone = it => (pending[it.id] ?? it.status) === STATUS.done;
 
 function setDate() { const n = new Date(); $("date").textContent = `${n.getMonth() + 1}月${n.getDate()}日 · 周${"日一二三四五六"[n.getDay()]}`; }
@@ -41,6 +45,7 @@ function row(it, kind) {
   const tx = document.createElement("div"); tx.className = "tx";
   const b = document.createElement("b"); b.textContent = it.title; tx.append(b);
   const tags = document.createElement("div"); tags.className = "tags";
+  if (kind === "upcoming" && it.due) tag(tags, dayLabel(it.due));
   if (kind === "follow") {
     if (it.fu && it.fu <= t) tag(tags, it.fu < t ? "该问了 · " + md(it.fu) : "今天该问", "now"); else tag(tags, md(it.fu) + " 跟进");
   }
@@ -69,6 +74,13 @@ function render() {
     $("prog").style.width = items.length ? `${(items.length - left.length) / items.length * 100}%` : "0";
     $("sub").textContent = left.length ? "下一件：" + left[0].title : (items.length ? "今天的都做完啦 🎉" : "今天没有待办");
   }
+  if (data.upcoming) {
+    const items = data.upcoming.filter(x => !isDone(x) || pending[x.id]);
+    const l = $("l-upcoming"); l.textContent = "";
+    if (!items.length) emptyRow(l, "接下来 7 天没有安排");
+    items.forEach(it => l.append(row(it, "upcoming")));
+    $("n-upcoming").textContent = items.length ? `共 ${items.length} 件` : "";
+  }
   if (data.follow) {
     const items = data.follow.filter(x => !isDone(x) || pending[x.id]);
     const due = items.filter(x => x.fu && x.fu <= t && !isDone(x)).length;
@@ -94,9 +106,10 @@ async function load() {
   const ic = $("refresh").firstElementChild; ic.classList.add("spin");
   setDate();
   loading = (async () => {
-    const [a, b] = await Promise.all([api.todo.today(today()), api.todo.follow()]);
+    const res = await Promise.all([api.todo.today(today()), api.todo.upcoming(today(), plus(7)), api.todo.follow()]);
     let failed = null;
-    for (const [k, r] of [["today", a], ["follow", b]]) {
+    for (const [i, k] of SECS.entries()) {
+      const r = res[i];
       if (r.ok) {
         data[k] = r.data;
         for (const it of data[k]) if (pending[it.id] === it.status) delete pending[it.id];
@@ -107,7 +120,7 @@ async function load() {
     }
     render();
     const n = new Date();
-    if (failed) { $("sync").textContent = data.today || data.follow ? "同步失败，显示上次结果" : ""; if (!data.today) $("sub").textContent = "未连接 Notion"; toast(failed.message); }
+    if (failed) { $("sync").textContent = data.today || data.upcoming || data.follow ? "同步失败，显示上次结果" : ""; if (!data.today) $("sub").textContent = "未连接 Notion"; toast(failed.message); }
     else $("sync").textContent = `已同步 ${pad(n.getHours())}:${pad(n.getMinutes())}`;
     lastLoad = Date.now();
   })();
@@ -129,9 +142,12 @@ $("add").onsubmit = async ev => {
   const t = $("inp").value.trim(); if (!t) return;
   const w = $("when").value; store.set("when", w);
   $("addb").disabled = true; $("addb").textContent = "保存中";
-  const r = await api.todo.add(t, w === "today" ? "today" : "follow", w === "today" ? today() : plus(w === "f1" ? 1 : 7));
+  // today / d1 / d7 set the due date; f1 / f7 set the follow-up date
+  const days = { today: 0, d1: 1, d7: 7, f1: 1, f7: 7 }[w] ?? 0;
+  const follow = w[0] === "f";
+  const r = await api.todo.add(t, follow ? "follow" : "due", plus(days));
   $("addb").disabled = false; $("addb").textContent = "添加";
-  if (r.ok) { $("inp").value = ""; toast(w === "today" ? "已加到今日" : "已加到待跟进"); await load(); }
+  if (r.ok) { $("inp").value = ""; toast(follow ? "已加到待跟进" : days ? "已加到接下来" : "已加到今日"); await load(); }
   else toast(r.error.message);
 };
 $("refresh").onclick = load;
@@ -147,7 +163,7 @@ $("fold").onclick = () => setCollapsed(!collapsed);
 $("bar").ondblclick = e => { if (!e.target.closest("button")) setCollapsed(!collapsed); };
 $("close").onclick = () => api.win.close();
 function applySecs() {
-  for (const k of ["today", "follow"]) {
+  for (const k of SECS) {
     $("s-" + k).classList.toggle("open", !!open[k]);
     document.querySelector(`[data-sec="${k}"]`).setAttribute("aria-expanded", String(!!open[k]));
   }
@@ -190,8 +206,8 @@ $("settings").onsubmit = async ev => {
   settings = await api.settings.get(); STATUS = settings.status;
   $("dbname").textContent = "同步自 Notion · " + r.data.name;
   store.set("dbname", r.data.name);
-  data.today = data.follow = null;
-  $("l-today").innerHTML = '<li class="msg">正在读取今日待办…</li>'; $("l-follow").innerHTML = '<li class="msg">正在读取待跟进…</li>';
+  data.today = data.upcoming = data.follow = null;
+  $("l-today").innerHTML = '<li class="msg">正在读取今日待办…</li>'; $("l-upcoming").innerHTML = '<li class="msg">正在读取接下来的安排…</li>'; $("l-follow").innerHTML = '<li class="msg">正在读取待跟进…</li>';
   showSettings(false); toast("已连接 Notion"); startSync();
 };
 

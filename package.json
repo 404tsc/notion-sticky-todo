@@ -1,6 +1,6 @@
 {
   "name": "notion-sticky-todo",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "An always-on-top desktop sticky note for today's to-dos and follow-ups from your Notion database.",
   "author": "Ting",
   "main": "main.js",

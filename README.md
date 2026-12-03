@@ -2,7 +2,7 @@
 
 An always-on-top desktop sticky note that shows **today's to-dos** and **follow-ups** from your own Notion database, and writes changes back. Just connect your Notion — no other account or service needed.
 
-一个一直浮在桌面最前面的小便利贴，显示你自己 Notion 数据库里的**今日待办**和**待跟进**，打勾、添加都会直接写回 Notion。只需要连接你自己的 Notion，不依赖任何其他账号或服务。
+一个一直浮在桌面最前面的小便利贴，显示你自己 Notion 数据库里的**今日待办**、**接下来一周的安排**和**待跟进**，打勾、添加都会直接写回 Notion。只需要连接你自己的 Notion，不依赖任何其他账号或服务。
 
 ---
 
@@ -10,9 +10,10 @@ An always-on-top desktop sticky note that shows **today's to-dos** and **follow-
 
 ### 功能
 - **🔥 今日**：截止日期是今天的事，加上过期还没完成的（标红）。打勾 → Notion 里状态改为「完成」。
+- **📅 接下来**：截止日期在明天到 7 天内、还没完成的事，按日期排序，标出「明天」或「周三 12/9」。
 - **🔔 待跟进**：填了跟进日期、还没完成的事，按日期排序；到期的标红「今天该问」。
-- **添加**：一句话加任务，可选「今日 / 明天跟进 / 下周跟进」，自动填好日期。
-- **折叠**：整个便利贴可以收成一条（点 ^ 或双击标题栏），两个板块也能各自折叠。
+- **添加**：一句话加任务，可选「今日 / 明天做 / 下周做」（填截止日期）或「明天跟进 / 下周跟进」（填跟进日期），自动填好日期。
+- **折叠**：整个便利贴可以收成一条（点 ^ 或双击标题栏），三个板块也能各自折叠，折叠后空间让给其他板块。
 - **置顶 / 大小 / 位置**：默认一直置顶（底部可关），拖动边缘调大小，下次打开记得位置和大小。
 - **自动同步**：每分钟从 Notion 刷新一次，也可以点 ⟳ 手动刷新。
 
@@ -23,7 +24,7 @@ An always-on-top desktop sticky note that shows **today's to-dos** and **follow-
 | --- | --- | --- |
 | 任务名称 | 标题 | |
 | 状态 | 状态 或 单选 | 需要有「未开始」「完成」两个选项（名字可在设置里改） |
-| 截止日期 | 日期 | 决定是否出现在「今日」 |
+| 截止日期 | 日期 | 决定出现在「今日」还是「接下来」 |
 | 跟进日期 | 日期 | 决定是否出现在「待跟进」 |
 | 优先级 | 单选 | 可选：高 / 中 / 低 |
 | 分类 | 单选 | 可选 |
@@ -79,9 +80,10 @@ npm run dist   # 打包 Windows 安装包，输出到 dist/
 
 ### Features
 - **🔥 Today** – tasks due today, plus overdue unfinished ones (in red). Ticking sets the Notion status to done.
+- **📅 Upcoming** – unfinished tasks due in the next 7 days (after today), soonest first, labelled "明天" (tomorrow) or with weekday and date.
 - **🔔 Follow-ups** – everything with a follow-up date that isn't done, soonest first; due ones are highlighted.
-- **Quick add** – a task for today, or a follow-up for tomorrow / next week.
-- **Fold** – collapse the note to a one-line strip (^ or double-click the title bar), or fold each section.
+- **Quick add** – due today / tomorrow / next week (sets the due date), or follow up tomorrow / next week (sets the follow-up date).
+- **Fold** – collapse the note to a one-line strip (^ or double-click the title bar), or fold any of the three sections; the others take the space.
 - **Always on top** (toggle in the footer), resizable, remembers its size and position.
 - **Sync** every minute, or on demand with ⟳.
 

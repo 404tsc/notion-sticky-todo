@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("sticky", {
   settings: { get: () => inv("settings:get"), save: s => inv("settings:save", s), reset: () => inv("settings:reset") },
   todo: {
     today: date => inv("todo:today", date),
+    upcoming: (date, until) => inv("todo:upcoming", date, until),
     follow: () => inv("todo:follow"),
     setStatus: (id, done) => inv("todo:setStatus", id, done),
     add: (title, which, date) => inv("todo:add", title, which, date)
