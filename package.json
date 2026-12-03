@@ -2,14 +2,51 @@
   "name": "notion-sticky-todo",
   "version": "2.0.0",
   "description": "An always-on-top desktop sticky note for today's to-dos and follow-ups from your Notion database.",
+  "author": "Ting",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "dist": "electron-builder --win"
   },
-  "keywords": ["notion", "todo", "sticky-note", "electron", "desktop"],
+  "keywords": [
+    "notion",
+    "todo",
+    "sticky-note",
+    "electron",
+    "desktop"
+  ],
   "license": "MIT",
   "devDependencies": {
-    "electron": "^45.6.0"
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.404tsc.notion-sticky-todo",
+    "productName": "Notion Sticky Todo",
+    "files": [
+      "main.js",
+      "preload.js",
+      "notion.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Notion 便利贴",
+      "artifactName": "Notion-Sticky-Todo-Setup-${version}.${ext}"
+    }
   }
 }

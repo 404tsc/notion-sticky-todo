@@ -4,6 +4,9 @@ const fs = require("fs");
 const path = require("path");
 const { createClient, createTodoStore, DEFAULT_FIELDS, DEFAULT_STATUS } = require("./notion");
 
+// One fixed settings folder, so the installed .exe and `npm start` share the same settings.
+app.setPath("userData", path.join(app.getPath("appData"), "notion-sticky-todo"));
+
 const BAR = 52;
 const file = () => path.join(app.getPath("userData"), "settings.json");
 
@@ -38,6 +41,7 @@ function create() {
     minWidth: 252, minHeight: cfg.collapsed ? BAR : 160, resizable: !cfg.collapsed,
     frame: false, alwaysOnTop: cfg.alwaysOnTop !== false, skipTaskbar: false,
     backgroundColor: "#ffe680", title: "今日待办", show: false,
+    icon: fs.existsSync(path.join(__dirname, "build", "icon.png")) ? path.join(__dirname, "build", "icon.png") : undefined,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false }
   });
   // Put it back on screen if the saved position is on a monitor that's gone.

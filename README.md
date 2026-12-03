@@ -34,7 +34,14 @@ An always-on-top desktop sticky note that shows **today's to-dos** and **follow-
 3. 复制 **Internal Integration Secret**（以 `ntn_` 开头）。
 4. 打开你的待办数据库，点右上角 **···** → **连接（Connections）** → 添加刚才的集成。**这一步漏了会提示找不到数据库。**
 
-### 第三步：运行便利贴
+### 第三步：安装便利贴
+
+**方式 A：下载安装包（推荐，Windows）**
+1. 到 [Releases 页面](https://github.com/404tsc/notion-sticky-todo/releases/latest) 下载 `Notion-Sticky-Todo-Setup-x.x.x.exe`。
+2. 双击安装。因为安装包没有购买代码签名证书，Windows 可能提示「Windows 已保护你的电脑」：点**更多信息 → 仍要运行**即可。
+3. 安装后桌面和开始菜单会有「Notion 便利贴」。
+
+**方式 B：从源码运行（Windows / macOS / Linux）**
 需要先安装 [Node.js](https://nodejs.org)（18 或更新版本）。然后：
 
 ```bash
@@ -43,6 +50,8 @@ cd notion-sticky-todo
 npm install
 npm start
 ```
+
+两种方式共用同一份本机设置，切换时不用重新填写。
 
 第一次打开会显示设置页：粘贴**密钥**和**数据库链接**（在浏览器里打开数据库，复制地址栏的链接），点「保存并连接」即可。以后随时可以点底部的「设置」修改。
 
@@ -58,8 +67,10 @@ npm start
 
 ### 开发
 ```bash
-npm test   # 用模拟的 Notion 接口测试 notion.js，不需要真实账号
+npm test       # 用模拟的 Notion 接口测试 notion.js，不需要真实账号
+npm run dist   # 打包 Windows 安装包，输出到 dist/
 ```
+发布新版本：改 `package.json` 里的 `version` → `npm run dist` → 在 GitHub 新建 Release，上传 `dist/` 里的 `Notion-Sticky-Todo-Setup-<版本>.exe`。
 文件结构：`main.js`（窗口、设置、密钥存储）· `notion.js`（Notion API）· `preload.js`（页面和主进程之间的桥）· `renderer/`（便利贴界面）。
 
 ---
@@ -82,8 +93,10 @@ Properties (rename them in the app's settings if yours differ): title `任务名
 2. Give it **Read, Update and Insert content** capabilities, and copy its secret (`ntn_…`).
 3. In your database, open **··· → Connections** and add the integration.
 
-### 3. Run it
-Requires [Node.js](https://nodejs.org) 18+.
+### 3. Install it
+**Windows installer:** download `Notion-Sticky-Todo-Setup-x.x.x.exe` from [Releases](https://github.com/404tsc/notion-sticky-todo/releases/latest). It isn't code-signed, so Windows SmartScreen may warn: click **More info → Run anyway**.
+
+**From source** (any OS), with [Node.js](https://nodejs.org) 18+:
 ```bash
 git clone https://github.com/404tsc/notion-sticky-todo.git
 cd notion-sticky-todo
