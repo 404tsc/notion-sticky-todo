@@ -1,0 +1,15 @@
+{
+  "name": "notion-sticky-todo",
+  "version": "2.0.0",
+  "description": "An always-on-top desktop sticky note for today's to-dos and follow-ups from your Notion database.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/"
+  },
+  "keywords": ["notion", "todo", "sticky-note", "electron", "desktop"],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.6.0"
+  }
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日待办</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="note" id="note">
+  <div class="bar" id="bar">
+    <span class="pin"></span>
+    <span class="ttl">今日待办</span>
+    <span class="sub" id="sub">正在连接 Notion…</span>
+    <span class="cnt" id="cnt">–</span>
+    <button class="ib" id="refresh" title="立即同步" aria-label="立即同步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+    <button class="ib" id="fold" title="收起成一条 / 展开" aria-label="收起或展开" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="foldp" d="M6 15l6-6 6 6"/></svg></button>
+    <button class="ib" id="close" title="关闭" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <div class="body" id="main">
+    <div class="meta"><span id="date"></span><span id="sync"></span></div>
+    <section class="sec open" id="s-today">
+      <button class="sh" data-sec="today" aria-expanded="true">🔥 今日 <span class="n" id="n-today"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="prog"><i id="prog"></i></div>
+      <ul id="l-today"><li class="msg">正在读取今日待办…</li></ul>
+    </section>
+    <section class="sec open" id="s-follow">
+      <button class="sh" data-sec="follow" aria-expanded="true">🔔 待跟进 <span class="n" id="n-follow"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <ul id="l-follow"><li class="msg">正在读取待跟进…</li></ul>
+    </section>
+    <form id="add" autocomplete="off">
+      <input id="inp" placeholder="加一条，回车保存" maxlength="200" aria-label="新待办">
+      <select id="when" aria-label="加到哪里">
+        <option value="today">今日</option>
+        <option value="f1">明天跟进</option>
+        <option value="f7">下周跟进</option>
+      </select>
+      <button class="btn" id="addb" type="submit">添加</button>
+    </form>
+    <div class="foot"><span id="dbname">同步自 Notion</span><span class="links"><button id="pinb" type="button"></button><button id="openSettings" type="button">设置</button></span></div>
+  </div>
+
+  <form class="body settings" id="settings" autocomplete="off" hidden>
+    <h2>连接你的 Notion</h2>
+    <ol class="help">
+      <li>打开 <a href="https://www.notion.so/profile/integrations" target="_blank" rel="noopener">notion.so/profile/integrations</a>，新建一个「内部」集成，复制它的密钥。</li>
+      <li>打开你的待办数据库，点右上角 <b>···</b> → <b>连接</b>，添加这个集成。</li>
+      <li>复制数据库页面的链接，粘贴到下面。</li>
+    </ol>
+    <label>Notion 密钥<input id="token" type="password" spellcheck="false" placeholder="ntn_…"></label>
+    <label>数据库链接<input id="database" spellcheck="false" placeholder="https://www.notion.so/…"></label>
+    <details>
+      <summary>字段名（和你的数据库不一样时再改）</summary>
+      <div class="grid">
+        <label>标题<input data-f="title"></label>
+        <label>状态<input data-f="status"></label>
+        <label>截止日期<input data-f="due"></label>
+        <label>跟进日期<input data-f="followUp"></label>
+        <label>优先级<input data-f="priority"></label>
+        <label>分类<input data-f="category"></label>
+        <label>「未完成」叫<input data-s="todo"></label>
+        <label>「完成」叫<input data-s="done"></label>
+      </div>
+    </details>
+    <p class="msg err" id="serr" role="alert"></p>
+    <div class="row">
+      <button class="btn" id="ssave" type="submit">保存并连接</button>
+      <button class="btn ghost" id="scancel" type="button">取消</button>
+    </div>
+    <p class="note-small" id="snote"></p>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
